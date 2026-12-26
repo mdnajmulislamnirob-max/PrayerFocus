@@ -4,6 +4,7 @@
 #define MyAppExeName "PrayerFocus.exe"
 
 [Setup]
+SetupIconFile=..\assets\prayer_focus.ico
 AppId={{8B68D2A1-1B2E-4A9D-9E8F-6A8C2B8F1144}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
