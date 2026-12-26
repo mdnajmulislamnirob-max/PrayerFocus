@@ -30,7 +30,17 @@ jobs:
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
       - name: Build Windows installer
-        run: '& "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe" installer\prayer-focus.iss'
+        shell: pwsh
+        run: |
+          $iscc = Join-Path "${env:ProgramFiles(x86)}" "Inno Setup 6\\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            $iscc = Join-Path $env:ProgramFiles "Inno Setup 6\\ISCC.exe"
+          }
+          if (-not (Test-Path $iscc)) {
+            throw "Inno Setup compiler ISCC.exe was not found."
+          }
+          & $iscc "installer\\prayer-focus.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Upload Windows installer artifact
         uses: actions/upload-artifact@v4
         with:
