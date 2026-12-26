@@ -144,8 +144,8 @@ class FocusSession:
         c.create_text(w/2, h*.17, text="☾", fill=C["gold"], font=("Georgia", 48))
         c.create_text(w/2, h*.31, text="PRAYER FOCUS MODE ON", fill=C["gold"],
                       font=("Segoe UI", 13, "bold"))
-        prayer_title = (f"{self.prayer.upper()} PRAYER TIME" if self.prayer not in ("Test", "Manual")
-                        else ("FOCUS TEST" if self.prayer == "Test" else "MANUAL FOCUS"))
+        prayer_title = (f"{self.prayer.upper()} PRAYER TIME" if self.prayer != "Manual"
+                        else "MANUAL FOCUS")
         c.create_text(w/2, h*.40, text=prayer_title, fill=C["white"],
                       font=("Segoe UI", 29, "bold"))
         c.create_text(w/2, h*.47, text="Step away from your computer and make time for Salah.",
@@ -397,12 +397,9 @@ class App:
         self.render_schedule()
         self.refresh_dashboard_cards()
         buttons=tk.Frame(self.content,bg=C["bg"]); buttons.pack(fill="x",pady=15)
-        tk.Button(buttons,text="▶  TEST 30-SECOND FOCUS",command=self.test_focus,
-                  bg=C["emerald"],fg="white",relief="flat",padx=18,pady=11,
-                  font=("Segoe UI",10,"bold"),cursor="hand2").pack(side="left")
         tk.Button(buttons,text="▶  START CUSTOM FOCUS NOW",command=self.open_custom_focus,
                   bg=C["panel2"],fg=C["gold"],relief="flat",padx=18,pady=11,
-                  font=("Segoe UI",10,"bold"),cursor="hand2").pack(side="left",padx=10)
+                  font=("Segoe UI",10,"bold"),cursor="hand2").pack(side="left")
         self.label(self.content,"Choose your own break duration. Manual focus does not create a Salah record.",
                    8,C["muted"],bg=C["bg"]).pack(anchor="w",pady=(0,8))
         self.status_line=self.label(self.content,"●  Schedule monitoring is active",9,C["green"],True,bg=C["bg"])
@@ -757,34 +754,9 @@ class App:
         if hasattr(self,"status_line"):
             self.status_line.config(text="●  Focus session completed — welcome back",fg=C["green"])
         # Only real scheduled prayer sessions enter the Salah tracker.
-        if prayer == "Test":
-            self.show_test_checkin()
-        elif prayer and prayer != "Manual":
+        if prayer and prayer != "Manual":
             record_id = self.db_add_pending(prayer, self.session_started, ended)
             self.show_salah_prompt(record_id, prayer, ended.strftime("%Y-%m-%d"))
-
-    def show_test_checkin(self):
-        if getattr(self, "prompt_window", None) and self.prompt_window.winfo_exists():
-            return
-        w=tk.Toplevel(self.root); self.prompt_window=w
-        w.title("Prayer Focus — Test Check-in")
-        w.configure(bg=C["panel"]); w.resizable(False,False); w.attributes("-topmost",True)
-        w.geometry("400x255")
-        sw,sh=w.winfo_screenwidth(),w.winfo_screenheight()
-        w.geometry(f"400x255+{max(0,sw-424)}+{max(0,sh-275)}")
-        self.label(w,"☾  TEST CHECK-IN",12,C["gold"],True,bg=C["panel"]).pack(anchor="w",padx=18,pady=(18,8))
-        self.label(w,"This is a sample Salah reminder.",14,C["cream"],True,bg=C["panel"]).pack(anchor="w",padx=18,pady=5)
-        self.label(w,"The 30-second test has finished. Check how the real prayer popup will look and behave.",
-                   9,C["muted"],bg=C["panel"],wraplength=350,justify="left").pack(anchor="w",padx=18,pady=5)
-        tk.Button(w,text="CLOSE TEST POPUP",command=lambda:self.close_test_popup(w),
-                  bg=C["emerald"],fg="white",relief="flat",padx=14,pady=9,
-                  font=("Segoe UI",9,"bold")).pack(anchor="e",padx=18,pady=16)
-        w.protocol("WM_DELETE_WINDOW",lambda:self.close_test_popup(w))
-
-    def close_test_popup(self, window):
-        try: window.destroy()
-        except Exception: pass
-        self.prompt_window=None
 
     def restore_pending_prompt(self):
         pending = self.db_pending()
@@ -939,11 +911,6 @@ class App:
         x=self.root.winfo_rootx()+(self.root.winfo_width()-w.winfo_width())//2
         y=self.root.winfo_rooty()+(self.root.winfo_height()-w.winfo_height())//2
         w.geometry(f"+{max(0,x)}+{max(0,y)}")
-
-    def test_focus(self):
-        if self.session_active: messagebox.showinfo(APP_NAME,"A focus session is already active."); return
-        if messagebox.askyesno("Test focus","Every active monitor will show the new Salah Focus screen for 30 seconds. Continue?"):
-            self.start_session("Test",30)
 
 def main():
     root=tk.Tk(); App(root); root.mainloop()
