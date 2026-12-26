@@ -1,0 +1,31 @@
+name: Build Prayer Focus for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+      - name: Build executable
+        run: >
+          pyinstaller --noconfirm --clean --onefile --windowed
+          --name PrayerFocus
+          --add-data "quran_reflections_en.json;."
+          prayer_focus.py
+      - name: Upload executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrayerFocus-Windows
+          path: dist/PrayerFocus.exe
