@@ -1,6 +1,12 @@
 import ctypes
 from ctypes import wintypes
 import json, os, sys, sqlite3, random, tkinter as tk
+try:
+    import pystray
+    from PIL import Image
+except ImportError:
+    pystray = None
+    Image = None
 from tkinter import messagebox, font as tkfont
 from pathlib import Path
 from datetime import datetime, timedelta
@@ -262,6 +268,55 @@ class App:
         root.geometry("1120x790"); root.minsize(980, 700); root.configure(bg=C["bg"])
         self.build_shell(); self.show_dashboard(); self.clock_tick(); self.poll()
         self.root.after(900, self.restore_pending_prompt)
+        self.tray_icon = None
+        self.exit_requested = False
+        self.root.protocol('WM_DELETE_WINDOW', self.hide_to_tray)
+        self.start_tray_icon()
+    def start_tray_icon(self):
+        if pystray is None or Image is None:
+            return
+        try:
+            tray_image = Image.open(resource_path('prayer_focus_logo.png')).convert('RGBA')
+            menu = pystray.Menu(
+                pystray.MenuItem('Open Prayer Focus', lambda icon, item: self.root.after(0, self.show_from_tray), default=True),
+                pystray.MenuItem('Start Custom Focus', lambda icon, item: self.root.after(0, self.start_custom_from_tray)),
+                pystray.Menu.SEPARATOR,
+                pystray.MenuItem('Status: Running', None, enabled=False),
+                pystray.MenuItem('Exit Prayer Focus', lambda icon, item: self.root.after(0, self.exit_app))
+            )
+            self.tray_icon = pystray.Icon('PrayerFocus', tray_image, 'Prayer Focus — Running', menu)
+            self.tray_icon.run_detached()
+        except Exception:
+            self.tray_icon = None
+
+    def hide_to_tray(self):
+        if self.tray_icon is None:
+            self.root.iconify()
+            return
+        self.root.withdraw()
+
+    def show_from_tray(self):
+        if not self.root.winfo_exists():
+            return
+        self.root.deiconify()
+        self.root.state('normal')
+        self.root.lift()
+        self.root.focus_force()
+
+    def start_custom_from_tray(self):
+        self.show_from_tray()
+        self.root.after(200, self.open_custom_focus)
+
+    def exit_app(self):
+        if self.exit_requested:
+            return
+        self.exit_requested = True
+        try:
+            if self.tray_icon is not None:
+                self.tray_icon.stop()
+        except Exception:
+            pass
+        self.root.destroy()
     def init_database(self):
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         with sqlite3.connect(self.db_path) as con:
@@ -481,7 +536,7 @@ class App:
             import winreg
             key=winreg.OpenKey(winreg.HKEY_CURRENT_USER,r"Software\Microsoft\Windows\CurrentVersion\Run",0,winreg.KEY_SET_VALUE)
             if self.cfg.get("start_with_windows"):
-                command=f'"{sys.executable}" "{Path(__file__).resolve()}"'
+                command = f'"{sys.executable}"' if getattr(sys, "frozen", False) else f'"{sys.executable}" "{Path(__file__).resolve()}"'
                 winreg.SetValueEx(key,"PrayerFocus",0,winreg.REG_SZ,command)
             else:
                 try: winreg.DeleteValue(key,"PrayerFocus")
