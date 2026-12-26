@@ -20,13 +20,13 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install build tools
-        run: python -m pip install --upgrade pip pyinstaller pillow
+        run: python -m pip install --upgrade pip pyinstaller pillow pystray
       - name: Generate Windows logo assets
         run: python tools/generate_icons.py
       - name: Build executable
         run: >
           pyinstaller --noconfirm --clean --onefile --windowed
-          --name PrayerFocus --icon "assets/prayer_focus.ico"
+          --name PrayerFocus --icon "assets/prayer_focus.ico" --collect-all pystray
           --add-data "quran_reflections_en.json;."
           --add-data "assets/prayer_focus_logo.png;."
           prayer_focus.py
