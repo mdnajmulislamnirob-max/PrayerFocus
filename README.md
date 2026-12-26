@@ -20,6 +20,9 @@ A Windows desktop app that helps you pause computer use during scheduled prayer 
 - Full-screen focus overlays across active monitors.
 - Advance reminders before scheduled focus sessions.
 - Start a custom manual focus session.
+- Minimize to the Windows notification area (system tray) and keep scheduled reminders running.
+- Open the app, start a custom focus session, or fully exit from the tray menu.
+- Optionally start automatically when you sign in to Windows.
 - Record Salah responses, including Jamaat or Alone, with optional notes.
 - View daily and monthly Salah statistics.
 - Store settings and Salah history locally on your computer.
@@ -60,6 +63,10 @@ Steps:
 4. Launch `dist\\PrayerFocus.exe`.
 
 The GitHub Actions workflow builds the Windows executable and Inno Setup installer. It generates PNG and ICO variants from the SVG logo during the build.
+
+## Background operation and startup
+
+Clicking the window close (X) button hides Prayer Focus to the system tray; it does not exit the app. Look for the Prayer Focus icon in the notification area near the Windows clock (click the hidden-icons arrow if needed). Right-click it to open the dashboard, start a custom focus session, or choose **Exit Prayer Focus** to fully quit. Enable **Start Prayer Focus automatically with Windows** in Settings if you want it to launch when you sign in. If the app is fully exited or Windows is shut down, scheduled reminders will not run until Prayer Focus is started again.
 
 ## Local data and privacy
 
