@@ -60,5 +60,5 @@ while removing any personal Salah history or private notes.
 ## License
 
 This project is released under the MIT License. See [LICENSE](LICENSE).
-Replace the `[Your Name or GitHub Username]` placeholder with the public
+Replace the `mdnajmulislamnirob-max` placeholder with the public
 copyright holder name before publishing the repository.
