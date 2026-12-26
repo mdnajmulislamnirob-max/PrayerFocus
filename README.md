@@ -1,20 +1,50 @@
-# Prayer Focus (Windows)
+<div align="center">
 
-A Windows desktop focus companion designed to help users step away from the
-computer during scheduled prayer times. It includes configurable prayer
-schedules, multi-monitor focus overlays, manual focus sessions, and a local
-Salah history tracker.
+<img src="assets/prayer_focus_logo.svg" alt="Prayer Focus logo" width="150">
 
-> **Status:** Release candidate / community testing. Please test on Windows 10
-> and Windows 11 before relying on it. The focus overlay is not a hardened
-> kiosk and can be bypassed by Windows security screens, forced restarts,
-> or administrative actions.
+# Prayer Focus
 
-## Download and run
+**Make room for Salah. Step away from the screen.**
 
-A packaged Windows executable will be published under the repository's
-**Releases** section after a successful Windows build and testing.
-The executable is intended to run without a separate Python installation.
+A Windows desktop app that helps you pause computer use during scheduled prayer times, run manual focus sessions, and keep a private local Salah history.
+
+[Download Windows Installer](../../actions) · [Report a Bug](../../issues/new) · [Contribute](CONTRIBUTING.md)
+
+</div>
+
+---
+
+## Features
+
+- Configure Fajr, Dhuhr, Asr, Maghrib, and Isha schedules.
+- Full-screen focus overlays across active monitors.
+- Advance reminders before scheduled focus sessions.
+- Start a custom manual focus session.
+- Record Salah responses, including Jamaat or Alone, with optional notes.
+- View daily and monthly Salah statistics.
+- Store settings and Salah history locally on your computer.
+- No online account or cloud service required for core functionality.
+
+## Windows download and installation
+
+1. Open the repository's [Actions page](../../actions).
+2. Select the latest successful **Build and Release Prayer Focus for Windows** run.
+3. Under **Artifacts**, download **PrayerFocus-Setup**.
+4. Extract the ZIP file and run `PrayerFocus-Setup.exe`.
+5. Follow the installer. You can optionally create a desktop shortcut.
+
+The installer creates Start Menu entries and an uninstaller. The portable executable is also available as the **PrayerFocus-Windows-Portable** artifact.
+
+> GitHub Actions artifacts are temporary downloads and expire after the retention period. Stable, permanent downloads will be published in the repository's [Releases](../../releases) section.
+
+## Screenshots and demo
+
+Screenshots and a short demo video will be added here as the project moves through community testing.
+
+## Requirements
+
+- Windows 10 or Windows 11
+- No separate Python installation is needed when using the packaged Windows build.
 
 ## Build from source
 
@@ -24,41 +54,33 @@ Requirements:
 - Tkinter (included with the standard Windows Python installer)
 
 Steps:
-1. Download or clone this repository.
-2. Keep `prayer_focus.py` and `quran_reflections_en.json` in the same folder.
+1. Clone or download this repository.
+2. Keep `prayer_focus.py` and `quran_reflections_en.json` in the project folder.
 3. Run `build_windows.bat`.
-4. When the build finishes, launch `dist\\PrayerFocus.exe`.
+4. Launch `dist\\PrayerFocus.exe`.
 
-The app uses Python's standard library at runtime. PyInstaller is installed
-by the build script only to package the app.
+The GitHub Actions workflow builds the Windows executable and Inno Setup installer. It generates PNG and ICO variants from the SVG logo during the build.
 
 ## Local data and privacy
 
-The app stores its settings and Salah history locally under the current
-Windows user's `%APPDATA%\\PrayerFocus` folder. The app does not require
-an online account or cloud service for its core functions.
+Settings and Salah history are stored locally under:
 
-Back up this folder before reinstalling Windows or moving to another PC.
-Do not share your local database publicly; it may contain personal prayer
-history and notes.
+`%APPDATA%\\PrayerFocus`
+
+The app does not require an online account or cloud service for its core functions. Back up this folder before reinstalling Windows or moving to another PC. Do not share your local database publicly; it may contain personal prayer history and private notes.
+
+## Important limitations
+
+Prayer Focus is a focus aid, not a hardened kiosk or security lock. Windows security screens, forced restarts, administrative actions, or other system-level actions can bypass a focus overlay. Please test it on your own Windows setup before relying on it.
 
 ## Quran reflection content
 
-The included English reflections are concise meanings/interpretations with
-references, not verbatim quotations from a named published translation.
-Before a public release, review every reference and meaning against a
-trusted English Quran translation and check any applicable content
-permissions.
+The included English reflections are concise meanings/interpretations with references, not verbatim quotations from a named published translation. Review every reference and meaning against a trusted English Quran translation and check applicable content permissions before redistribution.
 
 ## Contributing
 
-Bug reports, feature suggestions, and tested pull requests are welcome.
-See [CONTRIBUTING.md](CONTRIBUTING.md).
-Please include Windows version, steps to reproduce, and relevant screenshots
-while removing any personal Salah history or private notes.
+Bug reports, feature suggestions, and tested pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). When reporting a problem, include your Windows version, steps to reproduce, and relevant screenshots. Remove any personal Salah history or private notes from screenshots and logs.
 
 ## License
 
-This project is released under the MIT License. See [LICENSE](LICENSE).
-Replace the `mdnajmulislamnirob-max` placeholder with the public
-copyright holder name before publishing the repository.
+Released under the MIT License. See [LICENSE](LICENSE).
