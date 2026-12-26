@@ -6,6 +6,11 @@ from pathlib import Path
 from datetime import datetime, timedelta
 
 APP_NAME = "Prayer Focus"
+
+def resource_path(filename):
+    base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    return base / filename
+
 CONFIG_PATH = Path(os.getenv("APPDATA", str(Path.home()))) / "PrayerFocus" / "config.json"
 
 DEFAULT_CONFIG = {
@@ -248,6 +253,12 @@ class App:
         self.db_path = CONFIG_PATH.parent / "salah_history.db"
         self.init_database()
         root.title("Prayer Focus | Salah, on time")
+        try:
+            logo = tk.PhotoImage(file=str(resource_path("prayer_focus_logo.png")))
+            root.iconphoto(True, logo)
+            root._app_logo = logo
+        except Exception:
+            pass
         root.geometry("1120x790"); root.minsize(980, 700); root.configure(bg=C["bg"])
         self.build_shell(); self.show_dashboard(); self.clock_tick(); self.poll()
         self.root.after(900, self.restore_pending_prompt)
