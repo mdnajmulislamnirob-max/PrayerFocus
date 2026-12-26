@@ -1,0 +1,2 @@
+# Runtime: Python 3.10+ with Tkinter (standard library only).
+# Build: PyInstaller (installed by build_windows.bat / GitHub Actions).
