@@ -1,10 +1,13 @@
-name: Build Prayer Focus for Windows
+name: Build and Release Prayer Focus for Windows
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     tags: ["v*"]
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -24,8 +27,26 @@ jobs:
           --name PrayerFocus
           --add-data "quran_reflections_en.json;."
           prayer_focus.py
-      - name: Upload executable artifact
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+      - name: Build Windows installer
+        run: '& "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe" installer\prayer-focus.iss'
+      - name: Upload Windows installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PrayerFocus-Windows
-          path: dist/PrayerFocus.exe
+          name: PrayerFocus-Setup
+          path: installer\installer-output\PrayerFocus-Setup.exe
+      - name: Upload portable executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrayerFocus-Windows-Portable
+          path: dist\PrayerFocus.exe
+      - name: Publish installer to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Prayer Focus ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            installer/installer-output/PrayerFocus-Setup.exe
+            dist/PrayerFocus.exe
